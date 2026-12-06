@@ -14,11 +14,25 @@ ENTRY = (
     "it a scam will sell it to your pension fund as 'digital gold'."
 )
 
+TOPICS = ("bitcoin", "gold", "ai")
+
+
+def validate(line: str) -> None:
+    """Gate mirror: 1-200 chars, not whitespace-only, one sentence, on topic."""
+    assert 1 <= len(line) <= 200, f"entry length {len(line)} out of range"
+    assert line.strip(), "entry must not be only whitespace"
+    assert line.rstrip().endswith("."), "entry must be a single sentence"
+    assert line.count(".") == 1, "entry must be one sentence, not several"
+    lowered = line.lower()
+    assert "2027" in lowered, "entry must predict 2027"
+    assert any(topic in lowered for topic in TOPICS), (
+        "entry must predict Bitcoin, gold or AI"
+    )
+
 
 def main() -> None:
     line = ENTRY.strip()
-    assert 1 <= len(line) <= 200, f"entry length {len(line)} out of range"
-    assert line.strip(), "entry must not be only whitespace"
+    validate(line)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
         f.write(line)
